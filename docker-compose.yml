@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # El servidor Flask que maneja el dinero y las transacciones
+  flask_banco:
+    build:
+      context: ./FLASK
+      dockerfile: Dockerfile
+    container_name: flask_xml # Nombre en la red para que xmlrpc lo encuentre
+    ports:
+      - "4010:5000" # Puerto 4001 en tu PC real
+    networks:
+      - red-bancaria
+    volumes:
+      - reportes-banco:/app/historico
+
+  # El servidor XML-RPC que servirá para hacer las consultas
+  xmlrpc_banco:
+    build:
+      context: ./XMLRPC
+      dockerfile: Dockerfile
+    container_name: xmlrpc_flask
+    ports:
+      - "7000:9000" # Puerto 4002 en tu PC real para XML-RPC
+    networks:
+      - red-bancaria
+
+networks:
+  red-bancaria:
+    driver: bridge
+
+volumes:
+  reportes-banco:
